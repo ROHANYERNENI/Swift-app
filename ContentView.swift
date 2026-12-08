@@ -1,6 +1,5 @@
 
 import SwiftUI
-
 struct ContentView: View {
 
     @State private var showMenu = false
@@ -10,18 +9,167 @@ struct ContentView: View {
     @FocusState private var isSearchFocused: Bool
     @State private var triedDrinks: Set<String> = []
     @State private var selectedDrink: String?
+    @State private var showActionSheet = false
+
     
 
 
     private let monsterDrinks = [
         "Monster Original",
+        "Monster Lo-Carb",
+        "Monster Zero Sugar",
+        "Monster Absolutely Zero",
+        "Monster Import",
+        "Monster Assault",
+        "Monster Mule",
+        "Monster Gronk",
+        "Monster Cuba-Lima",
+        "Monster M-80",
+        "Monster Heavy Metal",
+        "Monster Unleaded",
+        "Monster Dub Edition",
+        "Monster Dub Edition Baller's Blend",
+        "Monster Dub Edition Mad Dog",
+        "Monster Hitman",
+        "Monster BFC",
+        "Monster Mega",
+        "Monster Ubermonster",
+        "Monster Nitrous Super Dry",
+        "Monster Nitrous Killer-B",
+        "Monster Nitrous Anti-Gravity",
+        "Monster Nitrous Black Ice",
+        "Monster Nitro Super Dry",
+        "Monster Nitro Cosmic Peach",
+        "Monster Nitro Blue Flash",
+        "Monster Maxx Super Dry",
+        "Monster Maxx Solaris",
+        "Monster Maxx Eclipse",
+        "Monster Maxx Mango Matic",
+        "Monster Maxx Rad Red",
+        "Monster Reserve White Pineapple",
+        "Monster Reserve Watermelon",
+        "Monster Reserve Orange Dreamsicle",
+        "Monster Reserve Kiwi Strawberry",
+        "Monster Reserve Peaches N' Creme",
+        "Monster Electric Blue",
+        "Monster Lando Norris",
         "Monster Ultra White",
+        "Monster Ultra Red",
+        "Monster Ultra Blue",
+        "Monster Ultra Black",
+        "Monster Ultra Violet",
+        "Monster Ultra Sunrise",
+        "Monster Ultra Citron",
+        "Monster Ultra Paradise",
+        "Monster Ultra Watermelon",
+        "Monster Ultra Rosá",
+        "Monster Ultra Fiesta",
+        "Monster Ultra Fiesta Mango",
+        "Monster Ultra Gold",
+        "Monster Ultra Peachy Keen",
+        "Monster Ultra Strawberry Dreams",
+        "Monster Ultra Fantasy Ruby Red",
+        "Monster Ultra Vice Guava",
+        "Monster Ultra Blue Hawaiian",
+        "Monster Ultra Wild Passion",
+        "Monster Ultra Punk Punch",
+        "Monster Ultra Red White Blue Razz",
         "Monster Mango Loco",
         "Monster Pipeline Punch",
-        "Monster Ultra Paradise",
         "Monster Pacific Punch",
-        "Monster Ultra Violet"
-    ]
+        "Monster Khaos",
+        "Monster Khaotic",
+        "Monster Ripper",
+        "Monster Mixxd",
+        "Monster Mixxd Punch",
+        "Monster Papillon",
+        "Monster Monarch",
+        "Monster Mariposa",
+        "Monster Aussie Lemonade",
+        "Monster Rio Punch",
+        "Monster Bad Apple",
+        "Monster Viking Berry",
+        "Monster Voodoo Grape",
+        "Monster Strawberry Lemonade",
+        "Monster Mucho Loco",
+        "Monster Lewis Hamilton 44",
+        "Monster Lewis Hamilton Zero Sugar",
+        "Monster The Doctor",
+        "Monster Valentino Rossi VR46",
+        "Monster Rehab Tea + Lemonade",
+        "Monster Rehab Peach Tea",
+        "Monster Rehab Raspberry Tea",
+        "Monster Rehab Strawberry Lemonade",
+        "Monster Rehab Watermelon",
+        "Monster Rehab Wild Berry Tea",
+        "Monster Rehab Green Tea",
+        "Monster Rehab Rojo Tea",
+        "Monster Rehab Pink Lemonade",
+        "Monster Rehab Orangeade",
+        "Monster Rehab Protean",
+        "Monster Dragon Tea Green Tea",
+        "Monster Dragon Tea White Tea",
+        "Monster Dragon Tea Yerba Mate",
+        "Monster Dragon Ice Tea Peach",
+        "Monster Dragon Ice Tea Lemon",
+        "Monster Java Mean Bean",
+        "Monster Java Loca Moca",
+        "Monster Java Salted Caramel",
+        "Monster Java Irish Blend",
+        "Monster Java Irish Crème",
+        "Monster Java Kona Blend",
+        "Monster Java Kona Cappuccino",
+        "Monster Java Vanilla Light",
+        "Monster Java Café Latte",
+        "Monster Java Swiss Chocolate",
+        "Monster Java French Vanilla",
+        "Monster Java Oatmilk",
+        "Monster Java Farmer's Oats",
+        "Monster Java Cold Brew Sweet Black",
+        "Monster Java Cold Brew Latte",
+        "Monster Java Caffe Monster Vanilla",
+        "Monster Java Caffe Monster Mocha",
+        "Monster Java Caffe Monster Salted Caramel",
+        "Monster Java Killer Brew",
+        "Monster Java Dubai Chocolate",
+        "Monster Espresso and Milk",
+        "Monster Vanilla Espresso",
+        "Monster Salted Caramel Espresso",
+        "Monster Muscle Chocolate",
+        "Monster Muscle Vanilla",
+        "Monster Muscle Strawberry",
+        "Monster Muscle Coffee",
+        "Monster Muscle Banana",
+        "Monster Hydro Blue Ice",
+        "Monster Hydro Mean Green",
+        "Monster Hydro Tropical Thunder",
+        "Monster Hydro Melon Mania",
+        "Monster Hydro Purple Passion",
+        "Monster Hydro Zero Sugar",
+        "Monster Hydro Manic Melon",
+        "Monster Hydro Red Dawg",
+        "Monster Hydro Blue Streak",
+        "Monster Hydro Super Sport Blue Ice",
+        "Monster Hydro Super Sport Red Dawg",
+        "Monster Super Fuel Subzero",
+        "Monster Super Fuel Watermelon",
+        "Monster Super Fuel Blue Ice",
+        "Monster Super Fuel Mean Green",
+        "Monster Mutant Super Soda",
+        "Monster Mutant Red Dawn",
+        "Monster Mutant White Lightning",
+        "Monster Tour Water Still",
+        "Monster Tour Water Sparkling",
+        "Monster The Beast Unleashed Mean Green",
+        "Monster The Beast Unleashed White Haze",
+        "Monster The Beast Unleashed Peach Perfect",
+        "Monster The Beast Unleashed Scary Berries",
+        "Monster Nasty Beast Hard Tea Original",
+        "Monster Nasty Beast Hard Tea Peach",
+        "Monster Nasty Beast Hard Tea Half & Half",
+        "Monster Nasty Beast Hard Tea Green Tea"
+      ]
+
 
     private var filteredDrinks: [String] {
         guard !searchText.isEmpty else {
@@ -205,136 +353,132 @@ struct ContentView: View {
 
                 }
             }
-
-
-            // MARK: - FRIENDS
-            Tab("Friends", systemImage: "person.2.fill") {
-
+            
+            Tab("Selector", systemImage: "shuffle") {
                 NavigationStack {
+                    ZStack {
+                        // MARK: - GOOGLE SEARCH HISTORY STYLE BACKGROUND LIST
+                        if !triedDrinks.isEmpty {
+                            ScrollView(showsIndicators: false) {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text("RECENT SELECTIONS")
+                                        .font(.caption)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.secondary)
+                                        .padding(.horizontal, 18)
+                                        .padding(.bottom, 8)
 
-                    List {
+                                    ForEach(Array(triedDrinks.reversed().enumerated()), id: \.offset) { index, drink in
+                                        HStack(spacing: 14) {
+                                            Image(systemName: "checkmark")
+                                                .font(.body)
+                                                .foregroundStyle(.secondary)
 
-                    }
+                                            Text(drink)
+                                                .font(.body)
+                                                .foregroundStyle(.primary.opacity(0.75))
 
-                    .toolbar(.hidden, for: .navigationBar)
+                                            Spacer()
 
-                    .safeAreaInset(edge: .top, spacing: 0) {
+                                        }
+                                        .padding(.horizontal, 24)
+                                        .padding(.vertical, 14)
 
-                        HStack(alignment: .bottom) {
+                                        if index < triedDrinks.count - 1 {
+                                            Divider()
+                                                .padding(.leading, 54)
+                                        }
+                                    }
+                                }
+                                // Top & bottom padding so rows scroll cleanly past the header and glass card
+                                .padding(.top, 12)
+                                .padding(.bottom, 320)
+                            }
+                        }
 
-                            Text("Friends")
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
+                        // MARK: - FOREGROUND UNIFIED LIQUID GLASS CARD
+                        VStack(spacing: 30) {
 
                             Spacer()
 
-                            accountButton
-                        }
-                        .padding(.horizontal)
-                        .padding(.top, -10)
-                        .padding(.bottom, 8)
-                    }
-                }
-            }
+                            VStack(spacing: 16) {
 
-            Tab("Selector", systemImage: "shuffle") {
-                NavigationStack {
-                    VStack(spacing: 30) {
+                                if selectedDrink == nil {
+                                    Image(systemName: "shuffle")
+                                        .font(.system(size: 55))
+                                        .foregroundStyle(.primary)
+                                        .transition(.scale.combined(with: .opacity))
+                                }
 
-                        Spacer()
-
-                        // MARK: - SELECTED DRINK
-
-                        VStack(spacing: 16) {
-
-                            if let selectedDrink {
-
-                                Text("YOUR NEXT MONSTER")
-                                    .font(.caption)
-                                    .fontWeight(.bold)
-                                    .tracking(3)
-                                    .foregroundStyle(.primary)
-
-                                Text(selectedDrink)
+                                // 1. Unified Title: Morphs from "What's Next?" into selectedDrink
+                                Text(selectedDrink ?? (hasUntriedDrinks ? "What's Next?" : "Collection Complete"))
                                     .font(.system(size: 34, weight: .bold))
                                     .multilineTextAlignment(.center)
                                     .contentTransition(.numericText())
 
+                                // Subtitle (fades out when a drink is selected)
+                                if selectedDrink == nil {
+                                    Text(hasUntriedDrinks
+                                         ? "Decide your next Monster"
+                                         : "You've tried every drink in the collection.")
+                                        .foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.center)
+                                        .transition(.opacity)
+                                }
 
+                                // 2. Unified Primary Button: Morphs from "Surprise Me" into "Select"
                                 Button {
-                                    markSelectedAsTried()
+                                    withAnimation(.snappy) {
+                                        if selectedDrink != nil {
+                                            markSelectedAsTried()
+                                        } else {
+                                            selectRandomDrink()
+                                        }
+                                    }
                                 } label: {
-                                    Label("Select", systemImage: "checkmark")
-                                        .fontWeight(.semibold)
-                                        .frame(maxWidth: .infinity)
-                                        .padding()
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .tint(.green)
-
-                                Button("Pick Another") {
-                                    selectRandomDrink()
-                                }
-                                .buttonStyle(.bordered)
-                                .tint(.gray)
-                                .disabled(untriedDrinks.count <= 1)
-
-                            } else {
-
-                                Image(systemName: "shuffle")
-                                    .font(.system(size: 55))
-                                    .foregroundStyle(.primary)
-
-                                Text(hasUntriedDrinks
-                                     ? "What's Next?"
-                                     : "Collection Complete")
-                                    .font(.largeTitle)
+                                    Label(
+                                        selectedDrink != nil ? "Select" : "Surprise Me",
+                                        systemImage: selectedDrink != nil ? "checkmark" : "shuffle"
+                                    )
                                     .fontWeight(.bold)
-
-                                Text(hasUntriedDrinks
-                                     ? "Decide your next Monster"
-                                     : "You've tried every drink in the collection.")
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-
-                                Button {
-                                    selectRandomDrink()
-                                } label: {
-                                    Label("Surprise Me", systemImage: "shuffle")
-                                        .fontWeight(.bold)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 8)
-                                        .foregroundStyle(Color(.systemBackground)) 
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .foregroundStyle(selectedDrink != nil ? .white : Color(.systemBackground))
+                                    .contentTransition(.numericText())
                                 }
                                 .buttonStyle(.glassProminent)
-                                .tint(.primary)
-                                .disabled(!hasUntriedDrinks)
+                                .tint(selectedDrink != nil ? .blue : .primary)
+                                .disabled(selectedDrink == nil && !hasUntriedDrinks)
+
+                                // 3. Secondary Button: Exact same size as the Select button
+                                if selectedDrink != nil {
+                                    Button {
+                                        withAnimation(.snappy) {
+                                            selectRandomDrink()
+                                        }
+                                    } label: {
+                                        Text("Pick Another")
+                                            .fontWeight(.bold)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                    }
+                                    .buttonStyle(.glass)
+                                    .disabled(untriedDrinks.count <= 1)
+                                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                                }
+
                             }
-                        }
-                        .padding(28)
+                            .padding(28)
                             .frame(maxWidth: .infinity)
-                            .glassEffect(in: .rect(cornerRadius: 59))
-                            .padding(.horizontal)
-
-                        Spacer()
-
-                        // MARK: - COLLECTION PROGRESS
-
-                        VStack(spacing: 8) {
-                            Text("\(triedDrinks.count) / \(monsterDrinks.count) DRINKS TRIED")
-                                .font(.caption)
-                                .fontWeight(.bold)
-                                .tracking(2)
-                                .foregroundStyle(.secondary)
-
-                            ProgressView(
-                                value: Double(triedDrinks.count),
-                                total: Double(monsterDrinks.count)
+                            .glassEffect(
+                                .regular.tint(Color(.systemBackground).opacity(0.65)),
+                                in: .rect(cornerRadius: 59)
                             )
-                            .tint(.green)
+                            .padding(.horizontal)
+                            
+                            Spacer()
+
                         }
-                        .padding(.horizontal, 30)
-                        .padding(.bottom, 20)
                     }
                     .toolbar(.hidden, for: .navigationBar)
                     .safeAreaInset(edge: .top, spacing: 0) {
