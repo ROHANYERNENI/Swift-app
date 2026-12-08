@@ -8,8 +8,9 @@ struct ContentView: View {
     @State private var percentage1: Double = 0
     @State private var searchText = ""
     @FocusState private var isSearchFocused: Bool
+    @State private var triedDrinks: Set<String> = []
+    @State private var selectedDrink: String?
     
-    @Namespace private var searchNamespace
 
 
     private let monsterDrinks = [
@@ -31,7 +32,32 @@ struct ContentView: View {
             $0.localizedCaseInsensitiveContains(searchText)
         }
     }
+    private var untriedDrinks: [String] {
+        monsterDrinks.filter { !triedDrinks.contains($0) }
+    }
 
+    private var hasUntriedDrinks: Bool {
+        !untriedDrinks.isEmpty
+    }
+    private func selectRandomDrink() {
+        guard !untriedDrinks.isEmpty else {
+            selectedDrink = nil
+            return
+        }
+
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+            selectedDrink = untriedDrinks.randomElement()
+        }
+    }
+
+    private func markSelectedAsTried() {
+        guard let drink = selectedDrink else { return }
+
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            triedDrinks.insert(drink)
+            selectedDrink = nil
+        }
+    }
     var body: some View {
 
         TabView {
@@ -212,19 +238,107 @@ struct ContentView: View {
             }
 
             Tab("Selector", systemImage: "shuffle") {
-
                 NavigationStack {
+                    VStack(spacing: 30) {
 
-                    List {
+                        Spacer()
 
+                        // MARK: - SELECTED DRINK
+
+                        VStack(spacing: 16) {
+
+                            if let selectedDrink {
+
+                                Text("YOUR NEXT MONSTER")
+                                    .font(.caption)
+                                    .fontWeight(.bold)
+                                    .tracking(3)
+                                    .foregroundStyle(.primary)
+
+                                Text(selectedDrink)
+                                    .font(.system(size: 34, weight: .bold))
+                                    .multilineTextAlignment(.center)
+                                    .contentTransition(.numericText())
+
+
+                                Button {
+                                    markSelectedAsTried()
+                                } label: {
+                                    Label("Select", systemImage: "checkmark")
+                                        .fontWeight(.semibold)
+                                        .frame(maxWidth: .infinity)
+                                        .padding()
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.green)
+
+                                Button("Pick Another") {
+                                    selectRandomDrink()
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(.gray)
+                                .disabled(untriedDrinks.count <= 1)
+
+                            } else {
+
+                                Image(systemName: "shuffle")
+                                    .font(.system(size: 55))
+                                    .foregroundStyle(.primary)
+
+                                Text(hasUntriedDrinks
+                                     ? "What's Next?"
+                                     : "Collection Complete")
+                                    .font(.largeTitle)
+                                    .fontWeight(.bold)
+
+                                Text(hasUntriedDrinks
+                                     ? "Decide your next Monster"
+                                     : "You've tried every drink in the collection.")
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+
+                                Button {
+                                    selectRandomDrink()
+                                } label: {
+                                    Label("Surprise Me", systemImage: "shuffle")
+                                        .fontWeight(.bold)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .foregroundStyle(Color(.systemBackground)) 
+                                }
+                                .buttonStyle(.glassProminent)
+                                .tint(.primary)
+                                .disabled(!hasUntriedDrinks)
+                            }
+                        }
+                        .padding(28)
+                            .frame(maxWidth: .infinity)
+                            .glassEffect(in: .rect(cornerRadius: 59))
+                            .padding(.horizontal)
+
+                        Spacer()
+
+                        // MARK: - COLLECTION PROGRESS
+
+                        VStack(spacing: 8) {
+                            Text("\(triedDrinks.count) / \(monsterDrinks.count) DRINKS TRIED")
+                                .font(.caption)
+                                .fontWeight(.bold)
+                                .tracking(2)
+                                .foregroundStyle(.secondary)
+
+                            ProgressView(
+                                value: Double(triedDrinks.count),
+                                total: Double(monsterDrinks.count)
+                            )
+                            .tint(.green)
+                        }
+                        .padding(.horizontal, 30)
+                        .padding(.bottom, 20)
                     }
-
                     .toolbar(.hidden, for: .navigationBar)
-
                     .safeAreaInset(edge: .top, spacing: 0) {
-
                         HStack(alignment: .bottom) {
-
                             Text("Selector")
                                 .font(.largeTitle)
                                 .fontWeight(.bold)
