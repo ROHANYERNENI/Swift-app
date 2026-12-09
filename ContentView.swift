@@ -1073,8 +1073,8 @@ struct LibraryView<Account: View>: View {
             NavigationLink(value: LibraryDestination.photos) {
                 SubmenuRow(
                     title: "Photos",
-                    icon: "photo.on.rectangle.angled",
-                    color: .pink,
+                    icon: "photo",
+                    color: .primary,
                     detail: "\(store.photos.count)"
                 )
             }
@@ -1085,7 +1085,7 @@ struct LibraryView<Account: View>: View {
                 SubmenuRow(
                     title: "Drink Collection",
                     icon: "bolt.fill",
-                    color: .green,
+                    color: .primary,
                     detail: "\(store.tried.count) of \(drinks.count)"
                 )
             }
@@ -1218,6 +1218,7 @@ struct SectionTitle: View {
 }
 
 /// One row of the Photos / Drink Collection menu.
+/// One row of the Photos / Drink Collection menu.
 struct SubmenuRow: View {
     let title: String
     let icon: String
@@ -1227,10 +1228,9 @@ struct SubmenuRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(color.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(color)
+                .frame(width: 26, height: 26)
 
             Text(title)
                 .font(.body.weight(.medium))
@@ -1249,6 +1249,7 @@ struct SubmenuRow: View {
         .contentShape(Rectangle())
     }
 }
+
 
 /// Square artwork with a title and subtitle underneath, like an Apple Music card.
 struct MemoryCard: View {
