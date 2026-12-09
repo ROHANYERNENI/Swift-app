@@ -802,7 +802,7 @@ struct Review: Identifiable, Codable, Hashable {
     var date: Date
 }
 
-/// One card in the Memories row: either a photo or a drink the user tried.
+/// One card in the Memories row (a photo) or the Tried row (a tried drink).
 enum MemoryItem: Identifiable {
     case photo(PhotoEntry)
     case drink(TriedEntry)
@@ -1019,8 +1019,9 @@ enum LibraryDestination: Hashable {
 
 /// The Library tab. Top to bottom:
 ///  1. Two menu rows: Photos and Drink Collection
-///  2. Memories: horizontal row of photos and tried drinks (like Recently Played)
-///  3. Reviews: every review the user wrote
+///  2. Memories: horizontal row of the user's photos (like Recently Played)
+///  3. Tried: horizontal row of the drinks the user has tried
+///  4. Reviews: every review the user wrote
 struct LibraryView<Account: View>: View {
 
     /// The full drink catalog, passed in from ContentView.
@@ -1038,6 +1039,7 @@ struct LibraryView<Account: View>: View {
                 VStack(alignment: .leading, spacing: 28) {
                     submenu
                     memoriesSection
+                    triedSection
                     reviewsSection
                 }
                 .padding(.top, 12)
@@ -1093,12 +1095,11 @@ struct LibraryView<Account: View>: View {
         .padding(.horizontal)
     }
 
-    // MARK: Memories
+    // MARK: Memories (photos only)
 
-    /// Photos and tried drinks mixed together, newest first, capped at 20.
-    private var memories: [MemoryItem] {
-        let items = store.photos.map(MemoryItem.photo) + store.tried.map(MemoryItem.drink)
-        return Array(items.sorted { $0.date > $1.date }.prefix(20))
+    /// The user's photos, newest first, capped at 20.
+    private var memories: [PhotoEntry] {
+        Array(store.photos.prefix(20))
     }
 
     private var memoriesSection: some View {
@@ -1107,15 +1108,19 @@ struct LibraryView<Account: View>: View {
             SectionTitle("Memories")
 
             if memories.isEmpty {
-                Text("Photos you add and drinks you try will show up here.")
+                Text("Photos you add will show up here.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
-                        ForEach(memories) { item in
-                            memoryCard(item)
+                        ForEach(memories) { photo in
+                            // A photo card opens the photo.
+                            NavigationLink(value: photo) {
+                                MemoryCard(item: .photo(photo))
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .scrollTargetLayout()
@@ -1126,23 +1131,41 @@ struct LibraryView<Account: View>: View {
         }
     }
 
-    /// A photo card opens the photo. A drink card opens that drink's review.
-    @ViewBuilder
-    private func memoryCard(_ item: MemoryItem) -> some View {
-        switch item {
-        case .photo(let photo):
-            NavigationLink(value: photo) {
-                MemoryCard(item: item)
-            }
-            .buttonStyle(.plain)
+    // MARK: Tried (drinks)
 
-        case .drink(let entry):
-            Button {
-                reviewTarget = ReviewTarget(drink: entry.drink)
-            } label: {
-                MemoryCard(item: item)
+    /// Drinks the user has tried, newest first, capped at 20.
+    private var triedDrinks: [TriedEntry] {
+        Array(store.tried.prefix(20))
+    }
+
+    private var triedSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+
+            SectionTitle("Tried")
+
+            if triedDrinks.isEmpty {
+                Text("Drinks you mark as tried will show up here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: 14) {
+                        ForEach(triedDrinks) { entry in
+                            // A drink card opens that drink's review.
+                            Button {
+                                reviewTarget = ReviewTarget(drink: entry.drink)
+                            } label: {
+                                MemoryCard(item: .drink(entry))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.horizontal)
+                }
+                .scrollTargetBehavior(.viewAligned)
             }
-            .buttonStyle(.plain)
         }
     }
 
